@@ -1,53 +1,26 @@
-// const express = require("express");
-// const mongoose =require("mongoose");
-// const cors =require("cors");
-// require ("dotenv").config();
-// const app = express();
-// app.use(cors());
-// app.use(express.json());
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+import authRoutes from "./routes/authRoutes.js";
+import planRoutes from "./routes/planRoutes.js";
 
-// //MongoDB connection
-// mongoose.connect(process.env.MONGO_URI).then (()=>{
-//     console.log("MongoDB connected successfully");
-// })
-// .catch((error)=>{
-//     console.log("MongoDB Connected failed:",error.message);
-// });
-
-// //test api
-// app.get ("/",(req,res)=>{
-//     res.send("Backend Connected Successfully");
-// });
-
-// app.listen(process.env.PORT,()=>{
-//     console.log("server running on port 5000");
-// });
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
-const connectDB = require("./config/db");
+dotenv.config();
 const app = express();
-
-app.use(cors());
+app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
-// student Routes
-app.use("/api/students", require("./routes/studentRoutes"));
+app.get("/", (_req, res) => res.json({ message: "Student Study Planner API is running" }));
+app.use("/api/auth", authRoutes);
+app.use("/api/plans", planRoutes);
 
-//Home Route
-app.get("/", (req, res) => {
-  res.send("Student CRUD Backend Running");
-});
-
-//start server after DB connection
-const startServer = async () => {
-  await connectDB();
-
-  app.listen(process.env.PORT || 5000, () => {
-    console.log("Server running on port 5000");
+const PORT = process.env.PORT || 5000;
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB connected successfully");
+    app.listen(PORT, () => console.log(`Backend running at http://localhost:${PORT}`));
+  })
+  .catch((error) => {
+    console.error("MongoDB connection failed:", error.message);
+    process.exit(1);
   });
-};
-
-startServer()
-
-
